@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Garden Console</title>
+<style>
+:root{--bg:#f3f6f0;--head:#ffffffd9;--panel:#fff;--card2:#f8faf6;--line:#dde5d6;--txt:#17261d;--mut:#62736a;--acc:#15803d;--warn:#b45309;--bad:#dc2626;--info:#2563eb;--code:#f1f5ee;--vessel:#eef3ea;--vline:#b9c7b4;--btn:#fff;--glow:#15803d22}
+[data-theme=dark]{--bg:#09130e;--head:#0d1a13d9;--panel:#111e17;--card2:#0e1913;--line:#1f3228;--txt:#e6f0e9;--mut:#8aa396;--acc:#4ade80;--warn:#fbbf24;--bad:#f87171;--info:#60a5fa;--code:#07100b;--vessel:#0a140f;--vline:#2c4538;--btn:#052e16;--glow:#4ade8030}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(900px 480px at 85% -10%,var(--glow),transparent),var(--bg);color:var(--txt);transition:background .3s,color .3s}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--head);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+.brand{display:flex;gap:10px;align-items:center;flex:1;min-width:220px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--info));display:grid;place-items:center;font-size:18px}
+h1{font-size:17px;margin:0;letter-spacing:.2px} .sub{font-size:12px;color:var(--mut)}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:4px 11px;border-radius:999px;font-size:12px;background:var(--panel);border:1px solid var(--line);color:var(--mut)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.pill.ok i{background:var(--acc);box-shadow:0 0 8px var(--acc)} .pill.ok{color:var(--txt)}
+.pill.bad i{background:var(--bad)} .pill.bad{color:var(--txt)}
+main{max-width:1180px;margin:auto;padding:22px 24px 40px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--mut);margin:26px 0 12px;font-weight:600}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:linear-gradient(180deg,var(--panel),var(--card2));border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px #0000000d,0 8px 24px -16px #00000033}
+.lbl{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+.val{font-size:34px;font-weight:650;margin:8px 0 2px;letter-spacing:-.5px} .val small{font-size:15px;color:var(--mut);font-weight:500}
+.tag{font-size:11px;padding:2px 9px;border-radius:999px;font-weight:600;background:var(--code);color:var(--mut)}
+.tag.good{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.tag.info{background:color-mix(in srgb,var(--info) 16%,transparent);color:var(--info)}
+.bar{height:9px;border-radius:99px;margin:14px 0 6px;position:relative;background:linear-gradient(90deg,var(--warn) 0 40%,var(--acc) 40% 70%,var(--info) 70% 100%);opacity:.85}
+.bar b{position:absolute;top:-4px;width:4px;height:17px;border-radius:3px;background:var(--txt);box-shadow:0 0 0 2px var(--panel);transition:left .5s;left:0}
+.scale{display:flex;justify-content:space-between;font-size:10px;color:var(--mut)}
+.tank{display:flex;gap:16px;align-items:center}
+.vessel{width:62px;height:96px;border:2px solid var(--vline);border-radius:8px 8px 14px 14px;position:relative;overflow:hidden;background:var(--vessel);flex:none}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#38bdf8,#0369a1);transition:height .6s,background .3s}
+.fill.low{background:linear-gradient(180deg,#f87171,#b91c1c)}
+svg.sp{width:100%;height:44px;margin-top:10px;display:block}
+.alertbox{display:flex;gap:10px;align-items:center;margin-top:12px}
+button,input{font:inherit;font-size:13px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:8px 12px}
+button{background:var(--acc);color:var(--btn);border:0;font-weight:600;cursor:pointer}
+button.ghost{background:var(--panel);color:var(--txt);border:1px solid var(--line);padding:5px 11px;font-weight:500}
+button:disabled{opacity:.4;cursor:not-allowed}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--mut)}
+.flash{animation:fl 1s infinite} @keyframes fl{50%{opacity:.25}}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:12px;height:200px;overflow:auto;font-size:12px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+footer{color:var(--mut);font-size:11px;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">🌱</div><div><h1>Smart Garden Console</h1><div class="sub">ESP32 · MQTT · real-time monitoring</div></div></div>
+  <button id="theme" class="ghost" title="Toggle light / dark">◐ Theme</button>
+  <span id="dev" class="pill"><i></i>device: ?</span>
+  <span id="mq" class="pill"><i></i>mqtt: ?</span>
+  <span id="ws" class="pill"><i></i>live: connecting</span>
+</header>
+<main>
+  <h2>Garden status</h2>
+  <div class="grid">
+    <div class="card"><div class="lbl">Soil moisture <span id="soilTag" class="tag">–</span></div>
+      <div class="val"><span id="soil">–</span><small>%</small></div>
+      <div class="bar"><b id="soilMark"></b></div>
+      <div class="scale"><span>0</span><span>40 – 70 ideal</span><span>100</span></div>
+      <svg class="sp" id="sp_soil"></svg></div>
+
+    <div class="card"><div class="lbl">Water tank <span id="tankTag" class="tag">–</span></div>
+      <div class="tank"><div class="vessel"><div class="fill" id="fill"></div></div>
+        <div><div class="val"><span id="water">–</span><small>%</small></div><div class="sub">alert below 20%</div></div></div>
+      <svg class="sp" id="sp_water"></svg></div>
+
+    <div class="card"><div class="lbl">Temperature</div>
+      <div class="val"><span id="temp">–</span><small>°C</small></div><svg class="sp" id="sp_temp"></svg></div>
+
+    <div class="card"><div class="lbl">Air humidity</div>
+      <div class="val"><span id="hum">–</span><small>%</small></div><svg class="sp" id="sp_hum"></svg></div>
+
+    <div class="card"><div class="lbl">Overall</div>
+      <div class="val" id="garden" style="font-size:26px;margin-top:14px">–</div>
+      <div class="sub">based on soil moisture (green / red LED)</div>
+      <div class="sub" style="margin-top:14px">Last update: <span id="last">–</span></div></div>
+
+    <div class="card"><div class="lbl">Tank alert (RGB module)</div>
+      <div class="val" style="font-size:22px;margin-top:14px"><span class="dot" id="adot"></span><span id="alert">–</span></div>
+      <div class="sub">Flashes red up to 60 s when the tank is low</div>
+      <div class="alertbox"><button id="off" disabled>Silence alert</button></div></div>
+  </div>
+
+  <h2>Controls</h2>
+  <div class="row"><input id="k" type="password" placeholder="API key (if set)" autocomplete="off">
+    <span class="sub" id="res"></span></div>
+
+  <h2>Live feed</h2>
+  <pre id="log"></pre>
+</main>
+<footer>Smart Garden v3 · ESP32 + MQTT + FastAPI</footer>
+
+<script>
+(()=>{let t='light';try{t=localStorage.getItem('sg-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}document.documentElement.dataset.theme=t;})();
+const $=id=>document.getElementById(id);
+const API=`http://${location.hostname}:8080`, WS=`ws://${location.hostname}:8080/ws`;
+const P='smartgarden/';
+const NUM={[P+'soil']:'soil',[P+'temperature']:'temp',[P+'humidity']:'hum',[P+'waterlevel']:'water'};
+const hist={soil:[],temp:[],hum:[],water:[]}, cur={};
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:null};
+const setTag=(el,t,c)=>{el.textContent=t;el.className='tag '+c};
+
+function spark(k){
+  const d=hist[k].slice(-60), s=$('sp_'+k); if(d.length<2){s.innerHTML='';return}
+  const mn=Math.min(...d),mx=Math.max(...d),r=(mx-mn)||1;
+  const pts=d.map((v,i)=>`${(i/(d.length-1)*300).toFixed(1)},${(40-(v-mn)/r*36).toFixed(1)}`).join(' ');
+  s.setAttribute('viewBox','0 0 300 44'); s.setAttribute('preserveAspectRatio','none');
+  s.innerHTML=`<polyline points="${pts}" fill="none" style="stroke:var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+}
+function render(){
+  const soil=num(cur.soil), water=num(cur.water);
+  if(soil===null||soil<0){$('soil').textContent='–';setTag($('soilTag'),soil<0?'SENSOR ERROR':'–',soil<0?'bad':'');}
+  else{$('soil').textContent=Math.round(soil);$('soilMark').style.left=`calc(${soil}% - 2px)`;
+    soil<40?setTag($('soilTag'),'TOO DRY','warn'):soil>70?setTag($('soilTag'),'TOO WET','info'):setTag($('soilTag'),'PERFECT','good');}
+  if(water===null||water<0){$('water').textContent='–';$('fill').style.height='0';}
+  else{$('water').textContent=Math.round(water);$('fill').style.height=water+'%';$('fill').className='fill'+(water<20?' low':'');}
+  const ts=cur.tank; ts==='OK'?setTag($('tankTag'),'TANK OK','good'):ts==='LOW'?setTag($('tankTag'),'LOW','bad'):ts==='ERROR'?setTag($('tankTag'),'SENSOR ERROR','warn'):setTag($('tankTag'),'–','');
+  $('temp').textContent=cur.temp!=null?Number(cur.temp).toFixed(1):'–';
+  $('hum').textContent=cur.hum!=null?Number(cur.hum).toFixed(1):'–';
+  const g=cur.garden; $('garden').textContent=g==='GOOD'?'Perfect':g==='ATTENTION'?'Needs attention':'–';
+  $('garden').style.color=g==='GOOD'?'var(--acc)':g==='ATTENTION'?'var(--bad)':'var(--mut)';
+  const on=cur.alert==='ON'; $('alert').textContent=cur.alert==null?'–':on?'Flashing – tank low':'Idle';
+  $('adot').style.background=on?'var(--bad)':'var(--acc)'; $('adot').className='dot'+(on?' flash':''); $('off').disabled=!on;
+  const dv=cur.device,el=$('dev'); el.className='pill '+(dv==='online'?'ok':dv==='offline'?'bad':'');
+  el.innerHTML=`<i></i>device: ${dv==='online'||dv==='offline'?dv:'?'}`;
+  Object.keys(hist).forEach(spark);
+}
+function ingest(e,live){
+  const t=e.topic.slice(P.length), p=e.payload;
+  if(NUM[e.topic]){const n=num(p);cur[NUM[e.topic]]=n; if(n!==null&&n>=0&&live)hist[NUM[e.topic]].push(n);}
+  else if(t==='tankstatus')cur.tank=String(p); else if(t==='garden')cur.garden=String(p);
+  else if(t==='buzzer')cur.alert=String(p); else if(t==='status')cur.device=String(p);
+  if(live){$('last').textContent=new Date(e.ts*1000).toLocaleTimeString();
+    $('log').textContent=`${new Date(e.ts*1000).toLocaleTimeString()}  ${e.topic}  ${JSON.stringify(p)}\n`+$('log').textContent.slice(0,6000);}
+}
+async function seed(){
+  for(const [topic,k] of Object.entries(NUM)){
+    try{const r=await(await fetch(`${API}/api/history?topic=${encodeURIComponent(topic)}&limit=60`)).json();
+      hist[k]=r.map(x=>num(x.payload)).filter(v=>v!==null&&v>=0);}catch{}
+  }
+}
+function connect(){
+  const ws=new WebSocket(WS);
+  ws.onopen=()=>{$('ws').className='pill ok';$('ws').innerHTML='<i></i>live';};
+  ws.onclose=()=>{$('ws').className='pill bad';$('ws').innerHTML='<i></i>reconnecting';setTimeout(connect,2000);};
+  ws.onmessage=m=>{const d=JSON.parse(m.data);
+    if(d.type==='snapshot')d.items.forEach(e=>ingest(e,false)); else if(d.type==='data')ingest(d,true); render();};
+  setInterval(()=>ws.readyState===1&&ws.send('ping'),25000);
+}
+async function health(){
+  try{const h=await(await fetch(API+'/health')).json();
+    $('mq').className='pill '+(h.mqtt_connected?'ok':'bad');$('mq').innerHTML=`<i></i>mqtt: ${h.mqtt_connected?'connected':'down'}`;}
+  catch{$('mq').className='pill bad';$('mq').innerHTML='<i></i>api: down';}
+}
+$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('sg-theme',t)}catch{}};
+$('off').onclick=async()=>{
+  try{const r=await fetch(API+'/api/alert/off',{method:'POST',headers:{'X-API-Key':$('k').value}});
+    $('res').textContent=r.ok?'OFF command sent':'failed ('+r.status+')';}catch{$('res').textContent='API unreachable';}
+};
+seed().then(()=>{connect();render();}); health(); setInterval(health,5000);
+</script>
+</body>
+</html>
